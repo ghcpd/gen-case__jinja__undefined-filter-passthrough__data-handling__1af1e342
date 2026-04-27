@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/jinja
+- Local repo: /tmp/bugbash_gen-case__jinja__undefined-filter-passthrough__data-handling__1af1e342_claude-opus-4.6_vynqkfzs/repo  (read & edit files here)
+- Docker container: bugbash-dec477d1  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Integer/float filter defaults broken after upgrading to latest Jinja2
+
+Hi, after upgrading Jinja2 to the latest version from main, a bunch of our templates started producing wrong output. We use Jinja2 to generate configuration files and reports, and several of our templates rely on the integer and float conversion filters to provide sensible defaults when a variable hasn't been set.
+
+For example, we have templates that render numeric values for config files — things like retry counts, timeout durations, thresholds, etc. When a value isn't provided in the context, we've always relied on the conversion filters to gracefully fall back to zero. This has been working perfectly fine for years across multiple Jinja2 versions.
+
+After upgrading, instead of getting `0` or `0.0` in the output when a variable is missing, we're now getting blank/empty strings in those spots. This completely breaks our generated config files because downstream parsers expect numeric values, not empty fields. Our CI pipeline is now failing because the generated YAML configs are invalid — a field that should say `0` is just empty.
+
+At first I thought it might be a Python version issue — we recently moved from 3.10 to 3.12 — or maybe something with how undefined values are stringified in newer Python. I also wondered if maybe our MarkupSafe version was somehow interfering, since we updated that around the same time. But I've narrowed it down to the Jinja2 upgrade specifically.
+
+It seems like the way missing/undefined variables interact with type conversion filters has changed. Previously, passing an undefined variable through these filters would give you the default fallback value (zero), but now the undefined value just passes straight through without being converted at all. The filters seem to be short-circuiting somehow instead of attempting the conversion and falling back to the documented default.
+
+This also seems to affect other filters — things like the word counting filter, trimming, capitalization, etc. seem to behave differently when applied to missing variables now. But the integer/float conversion is the one breaking our production templates.
+
+**Environment:**
+- Python 3.12.2
+- Jinja2 (latest main)
+- MarkupSafe 2.1.5
+- Ubuntu 22.04 in Docker
+
+Is this an intentional change? If so, is there a migration guide? We have hundreds of templates that depend on this behavior.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-dec477d1 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__jinja__undefined-filter-passthrough__data-handling__1af1e342_claude-opus-4.6_vynqkfzs/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-dec477d1 bash -c "cd /repo && python3 -m pytest tests/test_regression.py::TestBug::test_cached_extends[extends] tests/test_regression.py::TestBug::test_cached_extends[include] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__jinja__undefined-filter-passthrough__data-handling__1af1e342_claude-opus-4.6_vynqkfzs/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__jinja__undefined-filter-passthrough__data-handling__1af1e342_claude-opus-4.6_vynqkfzs/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-dec477d1 bash -c "cd /repo && python3 -m pytest tests/test_regression.py::TestBug::test_cached_extends[extends] tests/test_regression.py::TestBug::test_cached_extends[include] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__jinja__undefined-filter-passthrough__data-handling__1af1e342_claude-opus-4.6_vynqkfzs/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

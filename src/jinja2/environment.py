@@ -977,14 +977,10 @@ class Environment:
             if template is not None and (
                 not self.auto_reload or template.is_up_to_date
             ):
-                # If caller-supplied globals are given, return a shallow
-                # copy of the template with a new globals layer so the
-                # cached template is not mutated.
+                # If template globals are given, update the cached
+                # template's globals with any new items.
                 if globals:
-                    rv = object.__new__(type(template))
-                    rv.__dict__.update(template.__dict__)
-                    rv.globals = ChainMap(globals, *template.globals.maps)
-                    return rv
+                    template.globals.update(globals)
 
                 return template
 
