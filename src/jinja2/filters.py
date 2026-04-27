@@ -1005,7 +1005,6 @@ def do_wordcount(s: str) -> int:
     return len(_word_re.findall(soft_str(s)))
 
 
-@_return_undefined
 def do_int(value: t.Any, default: int = 0, base: int = 10) -> int:
     """Convert the value into an integer. If the
     conversion doesn't work it will return ``0``. You can
@@ -1028,7 +1027,6 @@ def do_int(value: t.Any, default: int = 0, base: int = 10) -> int:
             return default
 
 
-@_return_undefined
 def do_float(value: t.Any, default: float = 0.0) -> float:
     """Convert the value into a floating point number. If the
     conversion doesn't work it will return ``0.0``. You can
